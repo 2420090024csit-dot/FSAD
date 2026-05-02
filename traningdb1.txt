@@ -1,0 +1,44 @@
+create database traningdb1;
+use traningdb1;
+
+CREATE TABLE training (
+    id INT,
+    name VARCHAR(20),
+    duration INT,
+    fee INT
+);
+
+INSERT INTO training (id, name, duration, fee)
+VALUES 
+(1, 'C Programming', 30, 5000),
+(2, 'Data Structures', 45, 7000),
+(3, 'Web Development', 60, 10000),
+(4, 'Java', 40, 8000),
+(5, 'Python', 35, 6000);
+
+SELECT * FROM training ORDER BY duration;
+
+-- Invalid input handling.
+DELIMITER //
+
+CREATE PROCEDURE insert_training(
+    IN p_id INT,
+    IN p_name VARCHAR(20),
+    IN p_duration INT,
+    IN p_fee INT
+)
+BEGIN
+    DECLARE EXIT HANDLER FOR SQLEXCEPTION
+    BEGIN
+        SELECT 'Error: Invalid input for duration!' AS message;
+    END;
+
+    IF p_duration <= 0 THEN
+        SIGNAL SQLSTATE '45000'
+        SET MESSAGE_TEXT = 'Duration must be greater than 0';
+    ELSE
+        INSERT INTO training VALUES (p_id, p_name, p_duration, p_fee);
+    END IF;
+END //
+
+DELIMITER ;
